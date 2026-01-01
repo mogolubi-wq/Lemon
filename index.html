@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Little Lemon - Table Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f4ce14 0%, #ee9972 100%);
+            color: #495e57;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .restaurant-info h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            color: #495e57;
+        }
+
+        .restaurant-info p {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .booking-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .booking-intro {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-intro h2 {
+            color: #495e57;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .booking-intro p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .booking-form {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-form h3 {
+            color: #495e57;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #495e57;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            padding: 0.8rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #f4ce14;
+            box-shadow: 0 0 0 3px rgba(244, 206, 20, 0.2);
+        }
+
+        input:hover, select:hover, textarea:hover {
+            border-color: #ccc;
+        }
+
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #f4ce14 0%, #ee9972 100%);
+            color: #495e57;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 206, 20, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .required-note {
+            text-align: center;
+            margin-top: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .booking-status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .booking-status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .booking-status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .booking-status.loading {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .restaurant-hours {
+            background: #495e57;
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .restaurant-hours h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #f4ce14;
+        }
+
+        .restaurant-hours ul {
+            list-style: none;
+        }
+
+        .restaurant-hours li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+        }
+
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        .footer p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 1.5rem;
+            }
+            
+            .restaurant-info h1 {
+                font-size: 2.5rem;
+            }
+            
+            .booking-intro h2 {
+                font-size: 2rem;
+            }
+            
+            .booking-form {
+                padding: 1.5rem;
+            }
+            
+            .main {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .restaurant-info h1 {
+                font-size: 2rem;
+            }
+            
+            .booking-intro h2 {
+                font-size: 1.8rem;
+            }
+            
+            .booking-form h3 {
+                font-size: 1.5rem;
+            }
+            
+            input, select, textarea {
+                padding: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="restaurant-info">
+            <h1>Little Lemon</h1>
+            <p>Chicago • Mediterranean Cuisine</p>
+        </div>
+    </header>
+    
+    <main class="main">
+        <div class="booking-container">
+            <div class="booking-intro">
+                <h2>Reserve a Table</h2>
+                <p>Experience the authentic flavors of the Mediterranean at Little Lemon. Book your table now!</p>
+            </div>
+            
+            <form class="booking-form" id="bookingForm">
+                <h3>Make Your Reservation</h3>
+                
+                <div id="bookingStatus" class="booking-status" style="display: none;"></div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required placeholder="John Smith">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required placeholder="john@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date *</label>
+                        <input type="date" id="date" name="date" required min="">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time">Time *</label>
+                        <select id="time" name="time" required>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00" selected>18:00</option>
+                            <option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="21:00">21:00</option>
+                            <option value="22:00">22:00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="guests">Number of Guests *</label>
+                        <select id="guests" name="guests" required>
+                            <option value="1">1 person</option>
+                            <option value="2" selected>2 people</option>
+                            <option value="3">3 people</option>
+                            <option value="4">4 people</option>
+                            <option value="5">5 people</option>
+                            <option value="6">6 people</option>
+                            <option value="7">7 people</option>
+                            <option value="8">8 people</option>
+                            <option value="9">9 people</option>
+                            <option value="10">10 people</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="occasion">Occasion</label>
+                        <select id="occasion" name="occasion">
+                            <option value="Birthday" selected>Birthday</option>
+                            <option value="Anniversary">Anniversary</option>
+                            <option value="Business">Business Dinner</option>
+                            <option value="Casual">Casual Dining</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="specialRequests">Special Requests</label>
+                        <textarea id="specialRequests" name="specialRequests" placeholder="Any special requirements or dietary restrictions..." rows="3"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Reserve Table</button>
+                
+                <p class="required-note">* Required fields</p>
+            </form>
+            
+            <div class="restaurant-hours">
+                <h3>Restaurant Hours</h3>
+                <ul>
+                    <li>Monday - Thursday: 11am - 10pm</li>
+                    <li>Friday - Saturday: 11am - 11pm</li>
+                    <li>Sunday: 12pm - 9pm</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <p>Little Lemon Restaurant • 123 Lemon Street, Chicago, IL • (312) 555-LEMON</p>
+    </footer>
+
+    <script>
+        // Set minimum date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            
+            // Load form data from localStorage if available
+            loadFormData();
+        });
+
+        // Handle form submission
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                guests: document.getElementById('guests').value,
+                occasion: document.getElementById('occasion').value,
+                specialRequests: document.getElementById('specialRequests').value
+            };
+            
+            // Validation
+            if (!formData.name || !formData.email || !formData.date) {
+                showStatus('error', 'Please fill in all required fields');
+                return;
+            }
+            
+            // Save form data to localStorage
+            saveFormData(formData);
+            
+            // Show loading status
+            showStatus('loading', 'Processing your reservation...');
+            
+            // Simulate API call
+            setTimeout(() => {
+                showStatus('success', `Reservation confirmed for ${formData.name}! We'll see you on ${formData.date} at ${formData.time} for ${formData.guests} guests.`);
+                
+                // Clear form after successful booking
+                clearForm();
+            }, 1500);
+        });
+
+        // Auto-save form data on input change
+        document.querySelectorAll('#bookingForm input, #bookingForm select, #bookingForm textarea').forEach(element => {
+            element.addEventListener('input', saveFormData);
+            element.addEventListener('change', saveFormData);
+        });
+
+        function showStatus(type, message) {
+            const statusDiv = document.getElementById('bookingStatus');
+            statusDiv.textContent = message;
+            statusDiv.className = `booking-status ${type}`;
+            statusDiv.style.display = 'block';
+            
+            // Auto-hide success message after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function saveFormData() {
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                guests: document.getElementById('guests').value,
+                occasion: document.getElementById('occasion').value,
+                specialRequests: document.getElementById('specialRequests').value
+            };
+            
+            localStorage.setItem('littleLemonBookingData', JSON.stringify(formData));
+        }
+
+        function loadFormData() {
+            const savedData = localStorage.getItem('littleLemonBookingData');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                document.getElementById('name').value = formData.name || '';
+                document.getElementById('email').value = formData.email || '';
+                document.getElementById('phone').value = formData.phone || '';
+                document.getElementById('date').value = formData.date || '';
+                document.getElementById('time').value = formData.time || '18:00';
+                document.getElementById('guests').value = formData.guests || '2';
+                document.getElementById('occasion').value = formData.occasion || 'Birthday';
+                document.getElementById('specialRequests').value = formData.specialRequests || '';
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('bookingForm').reset();
+            
+            // Set default values
+            document.getElementById('time').value = '18:00';
+            document.getElementById('guests').value = '2';
+            document.getElementById('occasion').value = 'Birthday';
+            
+            // Clear localStorage
+            localStorage.removeItem('littleLemonBookingData');
+            
+            // Set min date to today again
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+        }
+    </script>
+</body>
+</html>
